@@ -1,26 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Inspiration } from "next/font/google";
 import { headers } from "next/headers";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const inspiration = Inspiration({
-  variable: "--font-script",
-  subsets: ["latin"],
-  weight: "400",
-  display: "swap",
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
@@ -29,23 +9,25 @@ export async function generateMetadata(): Promise<Metadata> {
     requestHeaders.get("x-forwarded-proto") ??
     (host?.includes("localhost") ? "http" : "https");
   const origin = host ? `${protocol}://${host}` : "https://faizan.dev";
-  const title = "Faizan — Software Engineer";
+  const title = "Faizan Ali - Software Engineer";
   const description =
-    "Faizan is a software engineer based in Lahore, Pakistan, building calm, useful, and maintainable digital products.";
+    "Faizan Ali is a backend-focused full-stack software engineer in Lahore, building calm, useful, and maintainable digital products.";
 
   return {
     title,
     description,
     keywords: [
-      "Faizan",
+      "Faizan Ali",
       "software engineer",
+      "backend engineer",
       "full-stack developer",
-      "product engineering",
+      "Java Spring Boot",
+      "Next.js",
       "Lahore",
       "Pakistan",
     ],
-    authors: [{ name: "Faizan" }],
-    creator: "Faizan",
+    authors: [{ name: "Faizan Ali" }],
+    creator: "Faizan Ali",
     icons: {
       icon: "/favicon.png",
       shortcut: "/favicon.png",
@@ -55,13 +37,13 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       url: origin,
-      siteName: "Faizan — Software Engineer",
+      siteName: "Faizan Ali - Software Engineer",
       images: [
         {
-          url: `${origin}/og.png`,
-          width: 1200,
-          height: 630,
-          alt: "Faizan — Software Engineer based in Lahore",
+          url: `${origin}/og-v2.png`,
+          width: 1731,
+          height: 909,
+          alt: "Faizan Ali - Software Engineer in Lahore",
         },
       ],
     },
@@ -69,7 +51,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
-      images: [`${origin}/og.png`],
+      images: [`${origin}/og-v2.png`],
     },
   };
 }
@@ -87,11 +69,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} ${inspiration.variable}`}
-      >
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
