@@ -35,7 +35,7 @@ test("server-renders Faizan Ali's personalized portfolio shell", async () => {
 
   const html = await response.text();
   assert.match(html, /<title>Faizan Ali - Software Engineer<\/title>/i);
-  assert.match(html, /aria-label="Faizan"/);
+  assert.match(html, /aria-label="Faizan Ali"/);
   assert.match(html, /BASED IN LAHORE \/\/ WORKING GLOBALLY/);
   assert.match(html, /OUTPOST/);
   assert.match(html, /TX SUPER KIDS/);
@@ -46,6 +46,10 @@ test("server-renders Faizan Ali's personalized portfolio shell", async () => {
   assert.match(html, /<section id="services"/);
   assert.match(html, /<section id="about"/);
   assert.match(html, /<section id="contact"/);
+  assert.match(html, /MANOLO HOFMANN/);
+  assert.match(html, /RAJESH NIMALA/);
+  assert.match(html, /faizan-portrait\.jpg/);
+  assert.doesNotMatch(html, /BUDGET \(USD\)/);
 });
 
 test("server-renders both project case studies", async () => {
@@ -77,7 +81,7 @@ test("ships local fonts, real motion assets, and the exact TV frames", async () 
   assert.match(page, /from "gsap"/);
   assert.match(page, /from "lenis"/);
   assert.match(page, /ScrollTrigger/);
-  assert.match(page, /sessionStorage/);
+  assert.doesNotMatch(page, /sessionStorage/);
   assert.match(page, /prefers-reduced-motion/);
   assert.match(page, /Asia\/Karachi/);
   assert.match(page, /hero-screen\.mp4/);
@@ -102,6 +106,7 @@ test("ships local fonts, real motion assets, and the exact TV frames", async () 
     access(new URL("../public/assets/media/hero-tv.mp4", import.meta.url)),
     access(new URL("../public/assets/media/hero-screen.mp4", import.meta.url)),
     access(new URL("../public/assets/media/footer-tv.png", import.meta.url)),
+    access(new URL("../public/assets/faizan-portrait.jpg", import.meta.url)),
     access(new URL("../public/assets/work/outpost-overview.png", import.meta.url)),
     access(
       new URL("../public/assets/work/tx-super-kids-teacher.png", import.meta.url),

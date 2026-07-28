@@ -171,8 +171,9 @@ textarea:focus-visible {
   clip-path: inset(0 0 0 0);
 }
 
-.preloader video {
+.preloader__film {
   position: absolute;
+  z-index: 0;
   inset: -0.5%;
   width: 101%;
   height: 101%;
@@ -181,10 +182,11 @@ textarea:focus-visible {
 
 .preloader__shade {
   position: absolute;
+  z-index: 1;
   inset: 0;
   background:
-    radial-gradient(circle at center, transparent 0 26%, rgba(0, 0, 0, 0.24) 74%),
-    rgba(0, 0, 0, 0.18);
+    radial-gradient(circle at center, transparent 0 22%, rgba(0, 0, 0, 0.32) 72%),
+    rgba(0, 0, 0, 0.5);
 }
 
 .preloader__counter {
@@ -194,6 +196,16 @@ textarea:focus-visible {
   font-family: "Geist Mono", monospace;
   font-size: 11px;
   letter-spacing: 0.04em;
+}
+
+.preloader__frame {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
 }
 
 .site-header {
@@ -206,10 +218,10 @@ textarea:focus-visible {
   grid-template-columns: 1fr auto 1fr;
   align-items: start;
   color: #fff;
-  font-family: "Geist Mono", monospace;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  font-family: "Geist", sans-serif;
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: 0.015em;
   line-height: 1.3;
   mix-blend-mode: difference;
   text-transform: uppercase;
@@ -217,36 +229,33 @@ textarea:focus-visible {
 
 .site-header nav {
   display: flex;
-  gap: 32px;
+  gap: 36px;
   justify-content: center;
 }
 
-.site-header nav a,
-.header-contact,
-.proof-links a {
+.decode-link,
+.decode-button {
   position: relative;
+  display: inline-block;
+  min-width: max-content;
+  transition:
+    color 180ms ease,
+    text-shadow 180ms ease;
 }
 
-.site-header nav a::after,
-.header-contact::after,
-.proof-links a::after {
-  position: absolute;
-  right: 0;
-  bottom: -4px;
-  left: 0;
-  height: 1px;
-  background: currentColor;
-  content: "";
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+.decode-link > span,
+.decode-button > span {
+  display: inline-block;
+  min-width: max-content;
 }
 
-.site-header nav a:hover::after,
-.header-contact:hover::after,
-.proof-links a:hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
+.decode-link:hover,
+.decode-link:focus-visible,
+.decode-button:hover,
+.decode-button:focus-visible {
+  text-shadow:
+    0.06em 0 rgba(227, 80, 47, 0.5),
+    -0.04em 0 rgba(143, 179, 185, 0.32);
 }
 
 .header-contact {
@@ -255,24 +264,30 @@ textarea:focus-visible {
 
 .mark {
   display: flex;
-  width: min-content;
+  width: max-content;
   flex-direction: column;
   font-family: "Geist", sans-serif;
-  font-size: 24px;
-  font-weight: 400;
-  letter-spacing: -0.03em;
-  line-height: 0.78;
+  font-weight: 550;
   text-transform: uppercase;
 }
 
-.mark .script {
-  margin-left: -0.04em;
-  font-size: 1em;
-  text-transform: lowercase;
+.mark__main {
+  font-size: 21px;
+  letter-spacing: -0.055em;
+  line-height: 0.78;
+}
+
+.mark__sub {
+  margin-top: 5px;
+  font-family: "Geist Mono", monospace;
+  font-size: 7px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  line-height: 1;
 }
 
 .mark--small {
-  font-size: 22px;
+  font-size: inherit;
 }
 
 .hero {
@@ -286,15 +301,15 @@ textarea:focus-visible {
 .hero-title {
   position: absolute;
   z-index: 1;
-  top: 31.5px;
+  top: 88px;
   left: 50%;
   width: max-content;
   margin: 0;
   color: var(--ink);
-  font-size: clamp(120px, 12.8125vw, 164px);
+  font-size: clamp(92px, 10.4vw, 150px);
   font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 0.8;
+  letter-spacing: -0.055em;
+  line-height: 0.76;
   text-transform: uppercase;
   transform: translateX(-50%);
 }
@@ -305,7 +320,7 @@ textarea:focus-visible {
 }
 
 .hero-title__line--second {
-  margin-top: 8px;
+  margin-top: 12px;
 }
 
 .hero-letter {
@@ -313,7 +328,7 @@ textarea:focus-visible {
 }
 
 .hero-letter--script {
-  margin-left: -0.05em;
+  margin-left: -0.08em;
   font-family: "Inspiration", cursive;
   letter-spacing: 0;
   text-transform: lowercase;
@@ -322,7 +337,7 @@ textarea:focus-visible {
 .hero-tv {
   position: absolute;
   z-index: 3;
-  top: 55.5svh;
+  top: 57svh;
   left: 45.1%;
   width: clamp(330px, 32.34375vw, 414px);
   aspect-ratio: 1024 / 712;
@@ -402,17 +417,23 @@ textarea:focus-visible {
   font-family: "Geist", sans-serif;
   font-size: clamp(34px, 3.75vw, 48px);
   font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 0.9;
+  letter-spacing: -0.035em;
+  line-height: 1.01;
   text-transform: uppercase;
 }
 
 .fill-word {
   display: inline-block;
+  margin-right: 0.2em;
   white-space: nowrap;
 }
 
+.fill-word:last-child {
+  margin-right: 0;
+}
+
 .fill-char {
+  display: inline-block;
   color: rgba(66, 66, 66, 0.5);
   opacity: 0.18;
 }
@@ -456,7 +477,7 @@ textarea:focus-visible {
 .works-title {
   position: absolute;
   z-index: 4;
-  top: 18px;
+  top: 82px;
   right: 13vw;
   margin: 0;
   font-size: clamp(72px, 7.5vw, 96px);
@@ -508,8 +529,8 @@ textarea:focus-visible {
   right: 5vw;
   left: 5vw;
   display: grid;
-  grid-template-columns: 26.4% minmax(0, 1fr);
-  gap: 10.2%;
+  grid-template-columns: 27.5% minmax(0, 1fr);
+  gap: 6.5%;
   align-items: end;
   transition: grid-template-columns 700ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -564,25 +585,78 @@ textarea:focus-visible {
 
 .project-visual {
   position: relative;
-  display: block;
+  display: flex;
   width: 100%;
   aspect-ratio: 730 / 542;
   overflow: hidden;
-  background: #e9e8e3;
+  padding: clamp(10px, 1.35vw, 20px);
+  background: #deded8;
 }
 
-.project-visual > img {
+.project-visual__window {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(36, 36, 36, 0.38);
+  background: var(--paper);
+  box-shadow: 0 10px 24px rgba(36, 36, 36, 0.08);
+}
+
+.project-visual__bar {
+  display: grid;
+  height: 28px;
+  flex: 0 0 28px;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 10px;
+  border-bottom: 1px solid rgba(36, 36, 36, 0.22);
+  color: #8d8d88;
+  font-family: "Geist Mono", monospace;
+  font-size: 8px;
+  text-transform: uppercase;
+}
+
+.project-visual__bar > span {
+  display: flex;
+  gap: 4px;
+}
+
+.project-visual__bar i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #a8a8a2;
+}
+
+.project-visual__bar em {
+  grid-column: 2;
+  font-style: normal;
+}
+
+.project-visual__viewport {
+  position: relative;
+  display: block;
+  min-height: 0;
+  flex: 1;
+  background: #f3f2ed;
+}
+
+.project-visual__viewport img {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  object-position: center;
   transition:
     filter 500ms ease,
     transform 850ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.project-visual:hover > img {
+.project-visual:hover .project-visual__viewport img {
   filter: contrast(1.03);
-  transform: scale(1.015);
+  transform: scale(1.008);
 }
 
 .project-visual::after {
@@ -596,6 +670,7 @@ textarea:focus-visible {
 
 .project-visual__noise {
   position: absolute;
+  z-index: 2;
   inset: 0;
   background: repeating-linear-gradient(
     0deg,
@@ -608,6 +683,7 @@ textarea:focus-visible {
 
 .project-visual__meta {
   position: absolute;
+  z-index: 3;
   right: 16px;
   bottom: 14px;
   left: 16px;
@@ -751,6 +827,34 @@ textarea:focus-visible {
   letter-spacing: -0.02em;
   line-height: 0.9;
   text-align: right;
+}
+
+.approach-statement.scroll-fill {
+  width: min(75vw, 970px);
+  line-height: 0.96;
+}
+
+.approach-fill-char {
+  display: inline-block;
+  color: rgba(36, 36, 36, 0.42);
+  opacity: 0.34;
+}
+
+.night-bridge {
+  position: relative;
+  display: grid;
+  height: clamp(260px, 34vw, 470px);
+  place-items: end center;
+  overflow: hidden;
+  background: linear-gradient(to bottom, var(--paper) 0%, #ecece8 24%, #9a9a98 62%, var(--night) 100%);
+}
+
+.night-bridge span {
+  margin-bottom: 34px;
+  color: rgba(255, 255, 255, 0.25);
+  font-family: "Geist Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
 }
 
 .services {
@@ -979,9 +1083,13 @@ textarea:focus-visible {
   letter-spacing: -0.02em;
 }
 
+.services-cta .decode-link {
+  min-width: 150px;
+}
+
 .about {
   position: relative;
-  min-height: 1800px;
+  min-height: 1880px;
   overflow: hidden;
   background: var(--night);
   color: var(--night-text);
@@ -1005,16 +1113,69 @@ textarea:focus-visible {
   margin: 0 -0.08em;
 }
 
+.about-portrait {
+  position: absolute;
+  z-index: 2;
+  top: 300px;
+  left: 50%;
+  width: 304px;
+  height: 352px;
+  overflow: hidden;
+  border: 1px solid #343436;
+  background: #19191a;
+  clip-path: inset(0 0 0 0);
+  transform: translateX(-50%);
+}
+
+.about-portrait img {
+  width: 100%;
+  height: 100%;
+  filter: grayscale(1) contrast(1.08) brightness(0.88);
+  object-fit: cover;
+}
+
+.about-portrait::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0 3px,
+    rgba(255, 255, 255, 0.035) 3px 4px
+  );
+  content: "";
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.about-portrait__scan {
+  position: absolute;
+  z-index: 3;
+  top: -24%;
+  right: 0;
+  left: 0;
+  height: 24%;
+  background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.12), transparent);
+  animation: portrait-scan 4.8s linear infinite;
+  mix-blend-mode: screen;
+}
+
+@keyframes portrait-scan {
+  to {
+    transform: translateY(520%);
+  }
+}
+
 .about-code {
   position: absolute;
-  top: 320px;
+  top: 390px;
   right: 12vw;
   color: #7d7d80;
 }
 
 .about-intro {
   position: absolute;
-  top: 615px;
+  top: 690px;
   left: 21%;
   display: flex;
   gap: 8px;
@@ -1032,7 +1193,7 @@ textarea:focus-visible {
 
 .about-role-copy {
   position: absolute;
-  top: 820px;
+  top: 870px;
   right: 9vw;
   left: 11vw;
 }
@@ -1048,7 +1209,7 @@ textarea:focus-visible {
 
 .philosophy {
   position: absolute;
-  top: 1100px;
+  top: 1170px;
   right: 5vw;
   width: min(66.5vw, 852px);
 }
@@ -1151,8 +1312,8 @@ textarea:focus-visible {
 }
 
 .contact-form-wrap {
-  min-height: 850px;
-  padding: 130px 7vw;
+  min-height: 660px;
+  padding: 120px 7vw;
   border-top: 1px solid #303033;
 }
 
@@ -1338,7 +1499,7 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 42px;
-  animation: credits-roll 18s linear infinite;
+  animation: credits-roll 24s linear infinite;
 }
 
 .credits-track article {
@@ -1392,6 +1553,7 @@ textarea:focus-visible {
 }
 
 .proof-links a {
+  display: block;
   padding: 12px 4px;
   font-size: 12px;
 }
@@ -1640,7 +1802,7 @@ textarea:focus-visible {
 
   .hero-title {
     top: 112px;
-    font-size: clamp(88px, 25vw, 138px);
+    font-size: clamp(64px, 19vw, 110px);
   }
 
   .hero-tv {
@@ -1675,7 +1837,7 @@ textarea:focus-visible {
   }
 
   .scroll-fill {
-    font-size: clamp(31px, 8.3vw, 48px);
+    font-size: clamp(28px, 7.6vw, 43px);
   }
 
   .section-kicker {
@@ -1705,8 +1867,15 @@ textarea:focus-visible {
   }
 
   .works-title {
+    width: 100%;
     margin-left: auto;
-    font-size: clamp(62px, 19vw, 104px);
+    font-size: clamp(52px, 15.8vw, 76px);
+    line-height: 0.84;
+    text-align: right;
+  }
+
+  .works-title__second {
+    margin-left: 0;
   }
 
   .view-toggle {
@@ -1770,7 +1939,13 @@ textarea:focus-visible {
 
   .approach-statement {
     margin: 110px 0 0;
+    width: 100%;
     font-size: clamp(30px, 8.2vw, 46px);
+    line-height: 1;
+  }
+
+  .night-bridge {
+    height: 280px;
   }
 
   .services-intro {
@@ -1829,6 +2004,7 @@ textarea:focus-visible {
   }
 
   .about-heading,
+  .about-portrait,
   .about-code,
   .about-intro,
   .about-role-copy,
@@ -1844,13 +2020,22 @@ textarea:focus-visible {
     transform: none;
   }
 
+.about-portrait {
+    left: auto;
+    width: min(76vw, 304px);
+    height: auto;
+    margin: 84px auto 0;
+    aspect-ratio: 304 / 352;
+    transform: none;
+  }
+
   .about-code {
     margin-top: 50px;
     text-align: right;
   }
 
   .about-intro {
-    margin-top: 180px;
+    margin-top: 96px;
     font-size: 27px;
   }
 
@@ -2037,7 +2222,7 @@ textarea:focus-visible {
   }
 
   .hero-title {
-    font-size: 24vw;
+    font-size: 18vw;
   }
 
   .hero-tv {
@@ -2065,6 +2250,12 @@ textarea:focus-visible {
   .proof-frame {
     width: 250vw !important;
   }
+
+  .preloader__frame {
+    left: -75vw !important;
+    width: 250vw !important;
+    max-width: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2082,9 +2273,14 @@ textarea:focus-visible {
   }
 
   .fill-char,
+  .approach-fill-char,
   .about-fill-char {
     color: inherit;
     opacity: 1;
+  }
+
+  .about-portrait__scan {
+    display: none;
   }
 
   .services-details {

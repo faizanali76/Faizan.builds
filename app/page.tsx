@@ -77,19 +77,24 @@ const services = [
 
 const proofItems = [
   {
-    name: "TX SUPER KIDS",
-    role: "PRODUCTION PLATFORM",
-    body: "MULTI-TENANT TEACHER ONBOARDING, DOCUMENT APPROVAL, EXPIRY REMINDERS, ADOBE FORMS, AND PER-COMPANY DROPBOX STORAGE.",
+    name: "MANOLO HOFMANN",
+    role: "HOFFMAN CONSTRUCTION / NEW ZEALAND",
+    body: "DESIGNED AND DELIVERED HOFFMAN-CONSTRUCTION-LTD.COM, TURNING A CONSTRUCTION BUSINESS'S SERVICES AND CREDIBILITY INTO A CLEAR, CONVERSION-READY WEB PRESENCE.",
   },
   {
-    name: "OUTPOST",
-    role: "SOLO PRODUCT",
-    body: "A JAVA AND SPRING BOOT JOB INTELLIGENCE SYSTEM WITH SCHEDULED INGESTION, RULE-BASED FILTERING, LLM ENRICHMENT, AND A REACT WORKSPACE.",
+    name: "DAREN KEE",
+    role: "FOUNDER / OC MARKETING / CHICAGO",
+    body: "PARTNERED INSIDE HIS AGENCY ON CLIENT-FACING WEB WORK, BRINGING DEPENDABLE DEVELOPMENT, FAST ITERATION, AND CAREFUL DELIVERY TO THE TEAM.",
   },
   {
-    name: "INNOWI INC.",
-    role: "SOFTWARE ENGINEERING INTERN",
-    body: "BACKEND SERVICES, JPA DATA ACCESS, CACHING LAYERS, POSTGRESQL, AND MICROSERVICE-ORIENTED SYSTEM DESIGN.",
+    name: "RAJESH NIMALA",
+    role: "TX SUPER KIDS + TX ROOFERS / TEXAS",
+    body: "BUILT PRODUCTION ONBOARDING AND COMPLIANCE WORKFLOWS FOR TX SUPER KIDS AND CONTRIBUTED TO THE TX ROOFERS WEB PRESENCE.",
+  },
+  {
+    name: "MARCUS",
+    role: "AI & AUTOMATION",
+    body: "DEVELOPED PRACTICAL AI AND AUTOMATION WORKFLOWS THAT REDUCED REPETITIVE WORK AND CONNECTED PRODUCT OPERATIONS MORE INTELLIGENTLY.",
   },
 ] as const;
 
@@ -97,6 +102,92 @@ type Project = (typeof projects)[number];
 
 function Script({ children }: { children: React.ReactNode }) {
   return <span className="script">{children}</span>;
+}
+
+const decodeCharacters = "!<>-_\\/[]{}—=+*^?#";
+
+function useDecodeText(label: string) {
+  const textRef = useRef<HTMLSpanElement>(null);
+  const timerRef = useRef<number | undefined>(undefined);
+
+  useEffect(
+    () => () => {
+      window.clearInterval(timerRef.current);
+    },
+    [],
+  );
+
+  const decode = () => {
+    let iteration = 0;
+    window.clearInterval(timerRef.current);
+    timerRef.current = window.setInterval(() => {
+      if (!textRef.current) return;
+      textRef.current.textContent = Array.from(label)
+        .map((character, index) => {
+          if (character === " ") return " ";
+          if (index < iteration) return character;
+          return decodeCharacters[
+            Math.floor(Math.random() * decodeCharacters.length)
+          ];
+        })
+        .join("");
+      iteration += 0.48;
+      if (iteration >= label.length) {
+        window.clearInterval(timerRef.current);
+        textRef.current.textContent = label;
+      }
+    }, 28);
+  };
+
+  return { textRef, decode };
+}
+
+function DecodeLink({
+  href,
+  label,
+  className = "",
+}: {
+  href: string;
+  label: string;
+  className?: string;
+}) {
+  const { textRef, decode } = useDecodeText(label);
+  return (
+    <a
+      className={`decode-link ${className}`}
+      href={href}
+      aria-label={label}
+      onMouseEnter={decode}
+      onFocus={decode}
+    >
+      <span ref={textRef} aria-hidden="true">
+        {label}
+      </span>
+    </a>
+  );
+}
+
+function DecodeButton({
+  label,
+  className = "",
+}: {
+  label: string;
+  className?: string;
+}) {
+  const { textRef, decode } = useDecodeText(label);
+  return (
+    <button
+      className={`decode-button ${className}`}
+      type="submit"
+      aria-label={label}
+      onMouseEnter={decode}
+      onFocus={decode}
+    >
+      <span ref={textRef} aria-hidden="true">
+        {label}
+      </span>
+    </button>
+  );
 }
 
 function LiveClock({ compact = false }: { compact?: boolean }) {
@@ -133,12 +224,10 @@ function Mark({
   return (
     <span
       className={`mark mark--${size} ${light ? "mark--light" : ""}`}
-      aria-label="Faizan"
+      aria-label="Faizan Ali"
     >
-      <span>FAI</span>
-      <span>
-        Z<Script>an</Script>
-      </span>
+      <span className="mark__main">FZN</span>
+      <span className="mark__sub">ALI / 26</span>
     </span>
   );
 }
@@ -150,13 +239,11 @@ function Header() {
         <Mark size="small" light />
       </a>
       <nav aria-label="Primary navigation">
-        <a href="#work">+ WORK</a>
-        <a href="#about">+ ABOUT</a>
-        <a href="#services">+ SERVICES</a>
+        <DecodeLink href="#work" label="+ WORK" />
+        <DecodeLink href="#about" label="+ ABOUT" />
+        <DecodeLink href="#services" label="+ SERVICES" />
       </nav>
-      <a className="header-contact" href="#contact">
-        CONTACT <span aria-hidden="true">↗</span>
-      </a>
+      <DecodeLink className="header-contact" href="#contact" label="CONTACT ↗" />
     </header>
   );
 }
@@ -223,14 +310,27 @@ function ProjectVisual({ project }: { project: Project }) {
       href={project.href}
       aria-label={`Read the ${project.title} case study`}
     >
-      <Image
-        key={project.image}
-        src={project.image}
-        alt={`${project.title} interface`}
-        fill
-        unoptimized
-        sizes="(max-width: 900px) 100vw, 58vw"
-      />
+      <span className="project-visual__window">
+        <span className="project-visual__bar" aria-hidden="true">
+          <span>
+            <i />
+            <i />
+            <i />
+          </span>
+          <em>{project.title.toLowerCase()}.product</em>
+        </span>
+        <span className="project-visual__viewport">
+          <Image
+            key={project.image}
+            src={project.image}
+            alt={`${project.title} interface`}
+            fill
+            unoptimized
+            style={{ objectFit: "contain" }}
+            sizes="(max-width: 900px) 100vw, 62vw"
+          />
+        </span>
+      </span>
       <span className="project-visual__noise" aria-hidden="true" />
       <span className="project-visual__meta">
         <span>{project.id}</span>
@@ -259,9 +359,6 @@ export default function Home() {
     const isMobile = window.matchMedia("(max-width: 900px)").matches;
     const loader = loaderRef.current;
     const counter = counterRef.current;
-    const hasSeenIntro = window.sessionStorage.getItem(
-      "faizan-portfolio-intro-v2",
-    );
 
     const lenis = new Lenis({
       lerp: reduceMotion ? 1 : 0.085,
@@ -329,7 +426,7 @@ export default function Home() {
           );
       };
 
-      if (reduceMotion || hasSeenIntro || !loader || !counter) {
+      if (reduceMotion || !loader || !counter) {
         gsap.set(loader, { display: "none" });
         revealHero();
       } else {
@@ -338,10 +435,6 @@ export default function Home() {
         const loading = gsap.timeline({
           onComplete: () => {
             document.documentElement.classList.remove("is-loading");
-            window.sessionStorage.setItem(
-              "faizan-portfolio-intro-v2",
-              "seen",
-            );
             revealHero();
           },
         });
@@ -362,7 +455,7 @@ export default function Home() {
             onUpdate: () => {
               counter.textContent = `${String(
                 Math.round(progress.value),
-              ).padStart(2, "0")}%`;
+              ).padStart(3, "0")}%`;
             },
           });
         });
@@ -414,15 +507,33 @@ export default function Home() {
           },
         );
 
-        gsap.from(".approach-card", {
-          y: 90,
-          autoAlpha: 0,
-          stagger: 0.14,
-          ease: "power3.out",
+        gsap.fromTo(
+          ".approach-card",
+          { y: 125, autoAlpha: 0, scale: 0.965 },
+          {
+            y: 0,
+            autoAlpha: 1,
+            scale: 1,
+            stagger: 0.16,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: ".approach-stack",
+              start: "top 88%",
+              end: "bottom 48%",
+              scrub: 0.8,
+            },
+          },
+        );
+
+        gsap.to(".approach-fill-char", {
+          opacity: 1,
+          color: "#242424",
+          stagger: 0.01,
+          ease: "none",
           scrollTrigger: {
-            trigger: ".approach-stage",
-            start: "top 66%",
-            end: "center 46%",
+            trigger: ".approach-statement",
+            start: "top 84%",
+            end: "bottom 54%",
             scrub: 0.8,
           },
         });
@@ -462,6 +573,38 @@ export default function Home() {
             start: "top 78%",
           },
         });
+
+        gsap.fromTo(
+          ".about-portrait",
+          {
+            clipPath: "inset(100% 0 0 0)",
+            y: 54,
+          },
+          {
+            clipPath: "inset(0% 0 0 0)",
+            y: 0,
+            duration: 1.15,
+            ease: "power4.inOut",
+            scrollTrigger: {
+              trigger: ".about-portrait",
+              start: "top 86%",
+            },
+          },
+        );
+
+        gsap.fromTo(
+          ".about-portrait img",
+          { scale: 1.14 },
+          {
+            scale: 1,
+            duration: 1.5,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: ".about-portrait",
+              start: "top 86%",
+            },
+          },
+        );
 
         gsap.to(".about-fill-char", {
           opacity: 1,
@@ -531,7 +674,7 @@ export default function Home() {
     const body = encodeURIComponent(
       `Name: ${data.get("name")}\nEmail: ${data.get(
         "email",
-      )}\nBudget: ${data.get("budget")}\n\nProject:\n${data.get("project")}`,
+      )}\n\nProject:\n${data.get("project")}`,
     );
     window.location.href = `mailto:faizanalimu8@gmail.com?subject=${subject}&body=${body}`;
   };
@@ -541,29 +684,38 @@ export default function Home() {
   return (
     <main ref={rootRef} id="main">
       <div className="preloader" ref={loaderRef} aria-live="polite">
-        <video autoPlay muted loop playsInline preload="auto">
+        <video className="preloader__film" autoPlay muted loop playsInline preload="auto">
           <source src="/assets/media/hero-tv.mp4" type="video/mp4" />
         </video>
         <span className="preloader__shade" aria-hidden="true" />
         <span className="preloader__counter" ref={counterRef}>
-          00%
+          000%
         </span>
+        <Image
+          className="preloader__frame"
+          src="/assets/media/footer-tv.png"
+          alt=""
+          fill
+          priority
+          unoptimized
+          sizes="100vw"
+        />
       </div>
 
       <Header />
 
       <section id="hero" className="hero">
-        <h1 className="hero-title" aria-label="Faizan">
+        <h1 className="hero-title" aria-label="Faizan Ali">
           <span className="mask hero-title__line">
-            {"FAI".split("").map((letter, index) => (
+            {"FAIZAN".split("").map((letter, index) => (
               <span className="hero-letter" key={`${letter}-${index}`}>
                 {letter}
               </span>
             ))}
           </span>
           <span className="mask hero-title__line hero-title__line--second">
-            <span className="hero-letter">Z</span>
-            <span className="hero-letter hero-letter--script">an</span>
+            <span className="hero-letter">A</span>
+            <span className="hero-letter hero-letter--script">li</span>
           </span>
         </h1>
 
@@ -654,9 +806,10 @@ export default function Home() {
 
         <div className="work-contact">
           <span>AVAILABLE FOR COLLABORATION</span>
-          <a href="mailto:faizanalimu8@gmail.com">
-            FAIZANALIMU8@GMAIL.COM ↗
-          </a>
+          <DecodeLink
+            href="mailto:faizanalimu8@gmail.com"
+            label="FAIZANALIMU8@GMAIL.COM ↗"
+          />
         </div>
       </section>
 
@@ -678,15 +831,17 @@ export default function Home() {
               </article>
             ))}
           </div>
-          <p className="approach-statement">
-            I CARE ABOUT BUILDING PRODUCTS
-            <br />
-            THAT ARE RELIABLE, EASY TO USE,
-            <br />
-            AND EASY TO MAINTAIN.
-          </p>
+          <ScrollFillText
+            className="approach-statement"
+            characterClass="approach-fill-char"
+            text="I CARE ABOUT BUILDING PRODUCTS THAT ARE RELIABLE, EASY TO USE, AND EASY TO MAINTAIN."
+          />
         </div>
       </section>
+
+      <div className="night-bridge" aria-hidden="true">
+        <span>BUILD / REFINE / SHIP</span>
+      </div>
 
       <section id="services" className="services">
         <div className="services-stage">
@@ -732,7 +887,7 @@ export default function Home() {
             </div>
             <div className="services-cta">
               <span>HAVE A PROJECT?</span>
-              <a href="#contact">LET&apos;S CHAT ↗</a>
+              <DecodeLink href="#contact" label="LET'S CHAT ↗" />
             </div>
           </div>
         </div>
@@ -744,6 +899,16 @@ export default function Home() {
           <Script>BOU</Script>
           <span>T</span>
         </h2>
+        <div className="about-portrait" aria-label="Portrait of Faizan Ali">
+          <Image
+            src="/assets/faizan-portrait.jpg"
+            alt="Faizan Ali"
+            fill
+            unoptimized
+            sizes="(max-width: 900px) 76vw, 304px"
+          />
+          <span className="about-portrait__scan" aria-hidden="true" />
+        </div>
         <div className="about-code">-- &#123;&ldquo;HELLO WORLD&rdquo;&#125;</div>
         <div className="about-intro">
           <span>I&apos;M</span>
@@ -774,9 +939,15 @@ export default function Home() {
               "JAVA",
               "SPRING BOOT",
               "NEXT.JS",
+              "TYPESCRIPT",
+              "NODE.JS",
+              "EXPRESS.JS",
               "POSTGRESQL",
-              "SUPABASE",
+              "MONGODB",
               "REDIS",
+              "MICROSERVICES",
+              "REST APIS",
+              "DOCKER",
             ].map((item) => (
               <strong key={item}>{item}</strong>
             ))}
@@ -827,18 +998,7 @@ export default function Home() {
                 required
               />
             </label>
-            <fieldset>
-              <legend>BUDGET (USD)*</legend>
-              {["LESS THAN $5K", "$5K-$10K", "$10K+"].map((budget) => (
-                <label key={budget}>
-                  <input type="radio" name="budget" value={budget} required />
-                  <span>{budget}</span>
-                </label>
-              ))}
-            </fieldset>
-            <button className="submit-button" type="submit">
-              START CONVERSATION ↗
-            </button>
+            <DecodeButton className="submit-button" label="START CONVERSATION ↗" />
           </form>
         </div>
 
@@ -873,12 +1033,19 @@ export default function Home() {
               </div>
 
               <div className="proof-links">
-                <a href="https://github.com/faizanali76">+ GITHUB</a>
-                <a href="https://www.linkedin.com/in/m-faizan-044-ali/">
-                  + LINKEDIN
-                </a>
-                <a href="/work/outpost">+ OUTPOST</a>
-                <a href="mailto:faizanalimu8@gmail.com">+ EMAIL</a>
+                <DecodeLink
+                  href="https://github.com/faizanali76"
+                  label="+ GITHUB"
+                />
+                <DecodeLink
+                  href="https://www.linkedin.com/in/m-faizan-044-ali/"
+                  label="+ LINKEDIN"
+                />
+                <DecodeLink href="/work/outpost" label="+ OUTPOST" />
+                <DecodeLink
+                  href="mailto:faizanalimu8@gmail.com"
+                  label="+ EMAIL"
+                />
               </div>
 
               <div className="proof-bottom">
