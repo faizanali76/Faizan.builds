@@ -18,6 +18,8 @@ export type CaseStudy = {
   status: string;
   stack: string;
   heroImage: string;
+  heroAlt?: string;
+  imageBackground?: string;
   gallery: Array<{ src: string; alt: string }>;
   sections: StorySection[];
   next: { title: string; href: string };
@@ -60,10 +62,13 @@ export default function CaseStudyPage({ project }: { project: CaseStudy }) {
         </div>
       </section>
 
-      <figure className="case-visual">
+      <figure
+        className="case-visual"
+        style={{ background: project.imageBackground }}
+      >
         <Image
           src={project.heroImage}
-          alt={`${project.title} product interface`}
+          alt={project.heroAlt ?? `${project.title} product interface`}
           fill
           unoptimized
           priority
@@ -95,7 +100,10 @@ export default function CaseStudyPage({ project }: { project: CaseStudy }) {
 
       <div className="case-gallery">
         {project.gallery.map((image) => (
-          <figure key={image.src}>
+          <figure
+            key={image.src}
+            style={{ background: project.imageBackground }}
+          >
             <Image
               src={image.src}
               alt={image.alt}

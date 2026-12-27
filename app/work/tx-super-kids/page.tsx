@@ -1,7 +1,7 @@
 import CaseStudyPage, { type CaseStudy } from "../case-study";
 
 const txSuperKids: CaseStudy = {
-  id: "002",
+  id: "005",
   title: "TX SUPER KIDS",
   deck: "A production teacher-onboarding and compliance platform for childcare companies, built solo for a real client.",
   year: "2025",
@@ -82,8 +82,8 @@ const txSuperKids: CaseStudy = {
     },
   ],
   next: {
-    title: "OUTPOST",
-    href: "/work/outpost",
+    title: "ENGRAM",
+    href: "/work/engram",
   },
 };
 

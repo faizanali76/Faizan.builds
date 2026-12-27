@@ -9,20 +9,55 @@ import Lenis from "lenis";
 const projects = [
   {
     id: "001",
+    title: "ENGRAM",
+    type: "AI AGENTS / DEV TOOL",
+    year: "2026",
+    image: "/assets/work/engram-cover.webp",
+    imageFit: "cover",
+    href: "/work/engram",
+    summary:
+      "A shared, visual project memory that connected AI coding tools read from and write to.",
+  },
+  {
+    id: "002",
+    title: "SEO BRAIN",
+    type: "RAG / AI SEARCH",
+    year: "2026",
+    image: "/assets/work/seo-brain-cover.webp",
+    imageFit: "cover",
+    href: "/work/seo-brain",
+    summary:
+      "An SEO strategist that cites practitioners' own research and grades the evidence behind it.",
+  },
+  {
+    id: "003",
+    title: "CONTENT FUNNEL",
+    type: "AI PIPELINE / SAAS",
+    year: "2026",
+    image: "/assets/work/content-funnel-cover.webp",
+    imageFit: "cover",
+    href: "/work/content-funnel",
+    summary:
+      "A researched, independently reviewed, and measured alternative to one-prompt AI articles.",
+  },
+  {
+    id: "004",
     title: "OUTPOST",
     type: "JAVA / AI / PRODUCT",
     year: "2026",
-    image: "/assets/work/outpost-overview.png",
+    image: "/assets/work/outpost-cover.webp",
+    imageFit: "cover",
     href: "/work/outpost",
     summary:
       "A remote-job intelligence dashboard that filters noise, explains eligibility, and tracks every application.",
   },
   {
-    id: "002",
+    id: "005",
     title: "TX SUPER KIDS",
     type: "MULTI-TENANT / SAAS",
     year: "2025",
     image: "/assets/work/tx-super-kids-teacher.png",
+    imageFit: "contain",
     href: "/work/tx-super-kids",
     summary:
       "A production teacher-onboarding and compliance platform for childcare companies.",
@@ -97,6 +132,19 @@ const proofItems = [
     body: "DEVELOPED PRACTICAL AI AND AUTOMATION WORKFLOWS THAT REDUCED REPETITIVE WORK AND CONNECTED PRODUCT OPERATIONS MORE INTELLIGENTLY.",
   },
 ] as const;
+
+const tvSlides = [
+  "/assets/tv/engram-brain.webp",
+  "/assets/tv/seo-brain.webp",
+  "/assets/tv/engram-home.webp",
+  "/assets/tv/content-funnel.webp",
+] as const;
+
+const tvSlideDuration = 2800;
+
+const instrumentGrid = Array.from({ length: 23 }, (_, index) => 64 + index * 8);
+
+const buildSteps = ["BUILD", "REFINE", "SHIP"] as const;
 
 type Project = (typeof projects)[number];
 
@@ -249,18 +297,53 @@ function Header() {
 }
 
 function HeroTelevision() {
+  const [slide, setSlide] = useState(0);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) {
+        setSlide((current) => (current + 1) % tvSlides.length);
+      }
+    }, tvSlideDuration);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const ghost = { backgroundImage: `url(${tvSlides[slide]})` };
+
   return (
     <div className="hero-tv" aria-hidden="true">
-      <video
-        className="hero-tv__screen"
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-      >
-        <source src="/assets/media/hero-screen.mp4" type="video/mp4" />
-      </video>
+      <div className="hero-tv__screen">
+        {tvSlides.map((src, index) => (
+          <Image
+            className={`hero-tv__slide ${index === slide ? "is-active" : ""}`}
+            key={src}
+            src={src}
+            alt=""
+            fill
+            unoptimized
+            loading="eager"
+            sizes="276px"
+          />
+        ))}
+        {/* Remounting on every channel change restarts the glitch. */}
+        <span className="hero-tv__glitch" key={slide}>
+          <i className="hero-tv__ghost hero-tv__ghost--red" style={ghost} />
+          <i className="hero-tv__ghost hero-tv__ghost--cyan" style={ghost} />
+          <i className="hero-tv__roll" />
+        </span>
+        <video
+          className="hero-tv__static"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+        >
+          <source src="/assets/media/hero-screen.mp4" type="video/mp4" />
+        </video>
+        <span className="hero-tv__glass" />
+      </div>
       <Image
         className="hero-tv__frame"
         src="/assets/media/tv-footer.avif"
@@ -271,6 +354,40 @@ function HeroTelevision() {
         sizes="414px"
       />
     </div>
+  );
+}
+
+function Instrument() {
+  return (
+    <svg className="instrument" viewBox="0 0 304 304">
+      <g className="instrument__ticks">
+        <circle cx="152" cy="152" r="146" pathLength="72" />
+      </g>
+      <circle className="instrument__line" cx="152" cy="152" r="151" pathLength="1" />
+      <rect className="instrument__line" x="45" y="45" width="214" height="214" pathLength="1" />
+      <path className="instrument__line" d="M152 1V64" pathLength="1" />
+      <path className="instrument__line" d="M303 152H240" pathLength="1" />
+      <path className="instrument__line" d="M152 303V240" pathLength="1" />
+      <path className="instrument__line" d="M1 152H64" pathLength="1" />
+      <g className="instrument__grid">
+        {instrumentGrid.map((position) => (
+          <path
+            className="instrument__cell"
+            d={`M64 ${position}H240`}
+            pathLength="1"
+            key={`row-${position}`}
+          />
+        ))}
+        {instrumentGrid.map((position) => (
+          <path
+            className="instrument__cell"
+            d={`M${position} 64V240`}
+            pathLength="1"
+            key={`column-${position}`}
+          />
+        ))}
+      </g>
+    </svg>
   );
 }
 
@@ -326,7 +443,7 @@ function ProjectVisual({ project }: { project: Project }) {
             alt={`${project.title} interface`}
             fill
             unoptimized
-            style={{ objectFit: "contain" }}
+            style={{ objectFit: project.imageFit, objectPosition: project.imageFit === "cover" ? "top" : "center" }}
             sizes="(max-width: 900px) 100vw, 62vw"
           />
         </span>
@@ -347,6 +464,9 @@ export default function Home() {
   const counterRef = useRef<HTMLSpanElement>(null);
   const [activeProject, setActiveProject] = useState(0);
   const [workMode, setWorkMode] = useState<"column" | "list">("column");
+  const [formStatus, setFormStatus] = useState<
+    "idle" | "sending" | "sent" | "error"
+  >("idle");
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -356,7 +476,6 @@ export default function Home() {
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const isMobile = window.matchMedia("(max-width: 900px)").matches;
     const loader = loaderRef.current;
     const counter = counterRef.current;
 
@@ -527,7 +646,6 @@ export default function Home() {
 
         gsap.to(".approach-fill-char", {
           opacity: 1,
-          color: "#242424",
           stagger: 0.01,
           ease: "none",
           scrollTrigger: {
@@ -538,29 +656,72 @@ export default function Home() {
           },
         });
 
-        if (!isMobile) {
-          gsap
-            .timeline({
-              scrollTrigger: {
-                trigger: ".services",
-                start: "top top",
-                end: "bottom bottom",
-                scrub: 0.8,
-              },
-            })
-            .to(".services-intro", {
-              scale: 0.9,
-              rotate: 2,
-              autoAlpha: 0,
-              ease: "power2.inOut",
-            })
-            .fromTo(
-              ".services-details",
-              { autoAlpha: 0, y: 70 },
-              { autoAlpha: 1, y: 0, ease: "power3.out" },
-              "<.18",
-            );
-        }
+        // The page itself switches from paper to night as services arrive.
+        root.classList.add("has-motion");
+        ScrollTrigger.create({
+          trigger: ".services",
+          start: "top 58%",
+          onEnter: () => root.classList.add("is-night"),
+          onLeaveBack: () => root.classList.remove("is-night"),
+        });
+
+        gsap
+          .timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: {
+              trigger: ".services-intro",
+              start: "top 78%",
+              end: "bottom bottom",
+              scrub: 0.7,
+            },
+          })
+          .fromTo(".instrument", { scale: 0.82 }, { scale: 1, duration: 1 }, 0)
+          .fromTo(
+            ".instrument__line",
+            { strokeDashoffset: 1 },
+            { strokeDashoffset: 0, duration: 0.3, stagger: 0.02 },
+            0,
+          )
+          .fromTo(
+            ".instrument__cell",
+            { strokeDashoffset: 1 },
+            { strokeDashoffset: 0, duration: 0.2, stagger: 0.006 },
+            0.08,
+          )
+          .fromTo(
+            ".instrument__grid",
+            { rotation: -90, svgOrigin: "152 152" },
+            { rotation: 0, svgOrigin: "152 152", duration: 0.9, ease: "power1.inOut" },
+            0.05,
+          )
+          .fromTo(
+            ".services-ruler__fill",
+            { scaleX: 0 },
+            { scaleX: 1, duration: 0.75 },
+            0.15,
+          )
+          .fromTo(
+            ".services-step",
+            { opacity: 0.22 },
+            { opacity: 1, duration: 0.08, stagger: 0.3 },
+            0.2,
+          )
+          .fromTo(
+            ".services-title__letter",
+            { yPercent: 125 },
+            { yPercent: 0, duration: 0.16, stagger: 0.018, ease: "power3.out" },
+            0.2,
+          );
+
+        gsap.utils.toArray<HTMLElement>(".services-copy h3").forEach((heading) => {
+          gsap.from(heading, {
+            y: 56,
+            autoAlpha: 0,
+            duration: 0.9,
+            ease: "power3.out",
+            scrollTrigger: { trigger: heading, start: "top 86%" },
+          });
+        });
 
         gsap.from(".service-row", {
           y: 28,
@@ -660,23 +821,31 @@ export default function Home() {
     return () => {
       linkCleanup.forEach((cleanup) => cleanup());
       context.revert();
+      root.classList.remove("has-motion", "is-night");
       gsap.ticker.remove(onTick);
       lenis.destroy();
     };
   }, []);
 
-  const submitContact = (event: FormEvent<HTMLFormElement>) => {
+  const submitContact = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const subject = encodeURIComponent(
-      `Portfolio enquiry from ${data.get("name") || "a new collaborator"}`,
-    );
-    const body = encodeURIComponent(
-      `Name: ${data.get("name")}\nEmail: ${data.get(
-        "email",
-      )}\n\nProject:\n${data.get("project")}`,
-    );
-    window.location.href = `mailto:faizanalimu8@gmail.com?subject=${subject}&body=${body}`;
+    if (formStatus === "sending") return;
+    const form = event.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
+    setFormStatus("sending");
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) throw new Error(`Contact failed: ${response.status}`);
+      form.reset();
+      setFormStatus("sent");
+    } catch {
+      // Keep what the visitor typed so nothing is lost.
+      setFormStatus("error");
+    }
   };
 
   const active = projects[activeProject];
@@ -839,37 +1008,47 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="night-bridge" aria-hidden="true">
-        <span>BUILD / REFINE / SHIP</span>
-      </div>
-
       <section id="services" className="services">
         <div className="services-stage">
-          <div className="services-intro" aria-hidden="true">
-            <video autoPlay muted loop playsInline preload="metadata">
-              <source src="/assets/media/services-motion.mp4" type="video/mp4" />
-            </video>
-            <div className="services-orbit">
-              <span />
-              <span />
-              <span />
-              <i />
+          <div className="services-intro">
+            <div className="services-pin">
+              <div className="services-instrument" aria-hidden="true">
+                <Instrument />
+              </div>
+              <div className="services-ruler" aria-hidden="true">
+                <div className="services-ruler__track">
+                  <span className="services-ruler__fill" />
+                </div>
+                <div className="services-ruler__steps">
+                  {buildSteps.map((step, index) => (
+                    <span className="services-step" key={step}>
+                      <em>00{index + 1}</em>
+                      {step}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className="services-title">
+                <h2 className="mask" aria-label="Services">
+                  {Array.from("SERVICES").map((letter, index) => (
+                    <span
+                      className={`services-title__letter ${
+                        index === 1 || index === 7 ? "script" : ""
+                      }`}
+                      aria-hidden="true"
+                      key={`${letter}-${index}`}
+                    >
+                      {letter}
+                    </span>
+                  ))}
+                </h2>
+                <small>[HOW I HELP]</small>
+              </div>
             </div>
-            <div className="services-track">
-              <span />
-              <span />
-              <span />
-              <span />
-            </div>
-            <h2>
-              S<Script>E</Script>RVICE<Script>S</Script>
-            </h2>
-            <small>[COME & HELP]</small>
           </div>
 
           <div className="services-details">
             <div className="services-copy">
-              <span>[HOW I HELP]</span>
               <h3>I TAKE ON A LIMITED NUMBER OF PROJECTS EACH YEAR.</h3>
               <h3 className="services-copy__muted">
                 MOSTLY FOCUSED ON BUILDING AND IMPROVING DIGITAL PRODUCTS THAT
@@ -979,7 +1158,13 @@ export default function Home() {
           <form onSubmit={submitContact}>
             <label>
               <span>NAME*</span>
-              <input name="name" placeholder="YOUR NAME" required />
+              <input
+                name="name"
+                placeholder="YOUR NAME"
+                autoComplete="name"
+                maxLength={120}
+                required
+              />
             </label>
             <label>
               <span>EMAIL*</span>
@@ -987,6 +1172,8 @@ export default function Home() {
                 name="email"
                 type="email"
                 placeholder="YOU@EMAIL.COM"
+                autoComplete="email"
+                maxLength={254}
                 required
               />
             </label>
@@ -995,9 +1182,31 @@ export default function Home() {
               <textarea
                 name="project"
                 placeholder="DESCRIBE YOUR PROJECT IN A FEW WORDS"
+                maxLength={5000}
                 required
               />
             </label>
+            <input
+              className="contact-form__trap"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+            />
+            <p className="contact-form__status" role="status">
+              {formStatus === "sending" ? "SENDING..." : null}
+              {formStatus === "sent"
+                ? "MESSAGE SENT. I'LL GET BACK TO YOU SOON."
+                : null}
+              {formStatus === "error" ? (
+                <>
+                  MESSAGE NOT SENT. PLEASE EMAIL{" "}
+                  <a href="mailto:faizanalimu8@gmail.com">
+                    FAIZANALIMU8@GMAIL.COM
+                  </a>
+                </>
+              ) : null}
+            </p>
             <DecodeButton className="submit-button" label="START CONVERSATION ↗" />
           </form>
         </div>

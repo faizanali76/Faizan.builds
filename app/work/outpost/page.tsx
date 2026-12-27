@@ -1,18 +1,22 @@
 import CaseStudyPage, { type CaseStudy } from "../case-study";
 
 const outpost: CaseStudy = {
-  id: "001",
+  id: "004",
   title: "OUTPOST",
   deck: "A remote-job intelligence workspace that finds the roles worth acting on and explains every uncertain decision.",
   year: "2026",
   role: "SOLO FULL-STACK ENGINEER",
   status: "LIVE / EVOLVING",
   stack: "JAVA, SPRING BOOT, REACT, POSTGRESQL, AI",
-  heroImage: "/assets/work/outpost-overview.png",
+  heroImage: "/assets/work/outpost-feed.webp",
   gallery: [
     {
-      src: "/assets/work/outpost-detail.png",
-      alt: "Outpost job detail with eligibility evidence and application controls",
+      src: "/assets/work/outpost-review.webp",
+      alt: "Outpost job review with Pakistan eligibility evidence and application controls",
+    },
+    {
+      src: "/assets/work/outpost-analytics.webp",
+      alt: "Outpost analytics showing applications, interviews, and offers",
     },
   ],
   sections: [
@@ -34,8 +38,8 @@ const outpost: CaseStudy = {
       title: "CHEAP RULES FIRST. DEEPER REASONING ONLY WHERE IT MATTERS.",
       body: "Outpost collects listings from remote-job sources and company career pages. A rule-based pass rejects obvious noise before an LLM reads the surviving descriptions for seniority, technology fit, and geographic eligibility.",
       points: [
-        "RemoteOK, Remotive, Jobicy, Himalayas, and Arbeitnow",
-        "Greenhouse board discovery from application links",
+        "14 automated sources, from job boards to search services",
+        "Greenhouse, Lever, and Ashby discovery from application links",
         "Source-specific schedules and rate limits",
         "Needs-review queue for uncertain results",
       ],

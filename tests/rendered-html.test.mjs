@@ -70,6 +70,28 @@ test("server-renders both project case studies", async () => {
   assert.match(txHtml, /IN PRODUCTION/);
 });
 
+test("server-renders the AI project case studies", async () => {
+  for (const [path, heading] of [
+    ["/work/engram", /THE REASONS GET LOST/],
+    ["/work/seo-brain", /9,435 KEPT/],
+    ["/work/content-funnel", /A REVIEW LOOP DESIGNED TO FINISH/],
+  ]) {
+    const response = await render(path);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, heading);
+    for (const [, src] of html.matchAll(/src="(\/assets\/work\/[^"]+)"/g)) {
+      await access(new URL(`../public${src}`, import.meta.url));
+    }
+  }
+});
+
+test("contact form posts to the API instead of opening a mail app", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /fetch\("\/api\/contact"/);
+  assert.doesNotMatch(page, /window\.location\.href = .mailto/);
+});
+
 test("ships local fonts, real motion assets, and the exact TV frames", async () => {
   const [page, layout, css, packageJson] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
